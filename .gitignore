@@ -1,5 +1,2 @@
-node_modules
-.next
-data
-.env*
-!.env.example
+# leftover build output from the old root-level Next.js app
+.next/

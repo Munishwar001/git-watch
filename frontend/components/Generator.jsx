@@ -2,6 +2,9 @@
 
 import { useState } from 'react';
 
+// Address of the Express backend (see ../backend). Set NEXT_PUBLIC_API_URL when deploying.
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+
 export default function Generator() {
   const [name, setName] = useState('');
   const [result, setResult] = useState(null);
@@ -15,7 +18,7 @@ export default function Generator() {
     if (!username) return;
     setBusy(true); setError(''); setResult(null);
     try {
-      const res = await fetch('/api/links', {
+      const res = await fetch(`${API}/api/links`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username }),
@@ -24,7 +27,7 @@ export default function Generator() {
       if (!res.ok) throw new Error(data.error || 'Something went wrong.');
       setResult(data);
     } catch (err) {
-      setError(err.message === 'Failed to fetch' ? 'Could not reach the server.' : err.message);
+      setError(err.message === 'Failed to fetch' ? 'Could not reach the backend. Is it running on port 4000?' : err.message);
     } finally {
       setBusy(false);
     }
@@ -53,7 +56,7 @@ export default function Generator() {
           <p className="gtoken">Your private stats token (shown once, keep it safe):</p>
           <pre id="gout">{result.token}</pre>
           <button className="btn-w2" onClick={() => copy('token', result.token)}>{copied === 'token' ? 'Copied ✓' : 'Copy token'}</button>
-          <p className="gtoken">Read your stats with: <code>GET /api/links/{result.username}/stats</code> and header <code>Authorization: Bearer &lt;token&gt;</code></p>
+          <p className="gtoken">Read your stats with: <code>GET {API}/api/links/{result.username}/stats</code> and header <code>Authorization: Bearer &lt;token&gt;</code></p>
         </>)}
         <small>GitHub proxies README images, so the log shows approximate details like time, country, referrer and device, not who the visitor is, unless they open your tracked link. Usernames aren't verified: the first person to register a name gets it.</small>
       </div>

@@ -1,35 +1,55 @@
 # git-watch
 
-Generate a link for your GitHub profile README and see who views it. One Next.js project: landing page, link generator and tracking API.
+Generate a link for your GitHub profile README and see who views it.
 
 ```
-app/         pages and API routes (App Router)
-components/  React components (dashboard, grass hills, card scenes, generator)
-lib/         SQLite access and request helpers
+frontend/   Next.js: landing page + the "Get your README link" form
+backend/    Express: small base (CORS, health check, validation + errors, privacy helpers)
 ```
 
-## Run
+The backend is a deliberately small base. The tracking features (create link, badge, click, stats)
+are meant to be added on top of it.
+
+## Backend structure
+
+```
+backend/src/
+├── index.js                 starts the server
+├── app.js                   wires middleware + routes together
+├── config/env.js            every setting, read from the environment
+├── routes/health.routes.js  GET /api/health
+├── middleware/cors.js       lets the frontend call /api from the browser
+├── middleware/errors.js     404 + one place that turns errors into JSON responses
+└── utils/
+    ├── HttpError.js         an error with an HTTP status (throw new HttpError(400, '...'))
+    ├── validators.js        isValidUsername()
+    ├── hash.js              sha256(), safeEqual()
+    └── privacy.js           visitorId() (hashed, changes daily), referrerHost()
+```
+
+What is in place:
+
+| | |
+|---|---|
+| **CORS** | `middleware/cors.js` allows `FRONTEND_ORIGIN` to call `/api`. |
+| **Health check** | `GET /api/health` returns `{ "ok": true }`. |
+| **Validation + errors** | `validators.js` checks usernames. Throw `HttpError` anywhere and `errors.js` returns `{ "error": "..." }` with the right status. Unknown URLs give 404, bad JSON gives 400. |
+| **Privacy** | `privacy.js` never keeps a real IP: only a salted hash that changes every day, and only the website name of a referrer. |
+
+## Run (two terminals)
 
 ```bash
-cp .env.example .env.local     # set HASH_SALT
+# 1) backend  ->  http://localhost:4000
+cd backend
+cp .env.example .env        # set HASH_SALT
 npm install
-npm run dev                    # http://localhost:3000
+npm run dev
+
+# 2) frontend ->  http://localhost:3000
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev
 ```
 
-Needs Node 22.5+ (uses the built-in `node:sqlite`).
-
-## Routes
-
-| Route | What |
-|---|---|
-| `POST /api/links` `{username}` | Create a link. Returns the README markdown and a private token (shown once). |
-| `GET /v/:username/badge.svg` | The README image. Each load is counted as a view. |
-| `GET /v/:username` | Tracked link. Logs a click, redirects to the GitHub profile. |
-| `GET /api/links/:username/stats` | Owner stats. Needs `Authorization: Bearer <token>`. |
-
-## Privacy and limits
-
-- Raw IPs are never stored; visitors are a daily-rotating salted hash.
-- GitHub serves README images through its camo proxy, so image views carry no visitor details; only clicks on the tracked link carry referrer, country (from CDN headers) and device.
-- Usernames are not verified at sign-up (no login yet).
-- SQLite needs a persistent disk (VPS, Railway, Fly.io, Render). On Vercel, swap `lib/db.js` for a hosted Postgres.
+Note: the frontend's generator form still calls `POST /api/links`, which the backend does not have yet.

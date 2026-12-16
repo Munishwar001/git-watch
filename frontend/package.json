@@ -1,14 +1,11 @@
 {
-  "name": "git-watch-web",
+  "name": "git-watch-frontend",
   "private": true,
   "version": "0.1.0",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start"
-  },
-  "engines": {
-    "node": ">=22.5"
   },
   "dependencies": {
     "next": "^16.5.1",
