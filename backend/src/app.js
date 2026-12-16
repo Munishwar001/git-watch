@@ -6,6 +6,7 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { loadSession } from './middleware/session.js';
 import authRoutes from './routes/auth.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import linksRoutes from './routes/links.routes.js';
 
 export function createApp() {
   const app = express();
@@ -18,6 +19,7 @@ export function createApp() {
 
   app.use('/api', cors, healthRoutes);        // JSON API for the frontend (CORS enabled)
   app.use('/api/auth', cors, authRoutes);     // GitHub login
+  app.use('/api/links', cors, linksRoutes);   // README links (login required)
 
   app.use(notFound);     // unknown URL  -> 404 JSON
   app.use(errorHandler); // any error    -> JSON response

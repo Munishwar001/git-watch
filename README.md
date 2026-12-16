@@ -70,4 +70,4 @@ npm install
 npm run dev
 ```
 
-Note: the frontend's generator form still calls `POST /api/links`, which the backend does not have yet.
+Note: `POST /api/links` (logged in) returns your README snippet. The badge URL it points to (`GET /b/<slug>.svg`) is not built yet.

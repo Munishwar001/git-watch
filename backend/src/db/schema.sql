@@ -10,3 +10,11 @@ CREATE TABLE IF NOT EXISTS users (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),    -- first login
   last_login_at TIMESTAMPTZ NOT NULL DEFAULT now()     -- most recent login
 );
+
+-- One README link per user. The slug is the random part of the badge URL: /b/<slug>.svg
+CREATE TABLE IF NOT EXISTS links (
+  id         BIGSERIAL   PRIMARY KEY,
+  user_id    BIGINT      NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE, -- UNIQUE: one link per user
+  slug       TEXT        NOT NULL UNIQUE,                                         -- random, ~10 chars, e.g. "k3J9xQ2mPa"
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

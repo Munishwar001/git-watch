@@ -180,6 +180,4 @@ h1,h2{font-family:Newsreader,Georgia,serif;font-weight:300;letter-spacing:-.05em
 }
 @media (prefers-reduced-motion:reduce){.track,.conn path{animation:none}}
 .gerr{color:#c2271f!important;font-size:1.4rem!important;margin:1.2rem 0 0!important}
-.gtoken{font-size:1.3rem!important;margin:2rem 0 .8rem!important}
-.gtoken code{background:#e6e8ef;padding:.1rem .5rem}
 #gform .btn-k:disabled{opacity:.6;cursor:wait}

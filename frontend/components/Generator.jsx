@@ -18,11 +18,8 @@ export default function Generator() {
     try {
       const res = await fetch(`${API}/api/links`, {
         method: 'POST',
-        credentials: 'include', // send the login cookie
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: user.login }),
+        credentials: 'include', // send the login cookie: the backend knows who you are from it
       });
-      if (res.status === 404) throw new Error('Link creation is not available yet: the backend has no POST /api/links route.');
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Something went wrong.');
       setResult(data);
@@ -65,11 +62,6 @@ export default function Generator() {
         {result && (<>
           <pre id="gout">{result.markdown}</pre>
           <button className="btn-w2" onClick={() => copy('snippet', result.markdown)}>{copied === 'snippet' ? 'Copied ✓' : 'Copy snippet'}</button>
-          {result.token && (<>
-            <p className="gtoken">Your private stats token (shown once, keep it safe):</p>
-            <pre id="gout">{result.token}</pre>
-            <button className="btn-w2" onClick={() => copy('token', result.token)}>{copied === 'token' ? 'Copied ✓' : 'Copy token'}</button>
-          </>)}
         </>)}
 
         <small>Login only reads your public GitHub profile. GitHub proxies README images, so the log shows approximate details like time, country, referrer and device, not who the visitor is.</small>
