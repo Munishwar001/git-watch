@@ -1,6 +1,7 @@
 // LOGIN SESSION: a small signed value kept in a cookie.
 // Format:  base64(JSON) + "." + signature.   The signature uses SESSION_SECRET, so nobody can
-// change the username inside the cookie without us noticing. It holds no secrets, only who you are.
+// change the username inside the cookie without us noticing. It holds no secrets, only who you are:
+//   userId = our users.id,  id = GitHub id,  login = GitHub username,  avatar = picture URL.
 import { createHmac } from 'node:crypto';
 import { config } from '../config/env.js';
 import { safeEqual } from './hash.js';
@@ -23,7 +24,7 @@ export function readSessionValue(value) {
   if (!body || !signature || !safeEqual(sign(body), signature)) return null;
   try {
     const data = JSON.parse(Buffer.from(body, 'base64url').toString());
-    return data.exp > Date.now() ? { id: data.id, login: data.login, avatar: data.avatar } : null;
+    return data.exp > Date.now() ? { userId: data.userId, id: data.id, login: data.login, avatar: data.avatar } : null;
   } catch {
     return null;
   }

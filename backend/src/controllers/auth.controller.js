@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { config } from '../config/env.js';
 import { authorizeUrl, userFromCode } from '../services/auth.service.js';
+import { saveLogin } from '../services/users.service.js';
 import { parseCookies } from '../utils/cookies.js';
 import { SESSION_COOKIE, SESSION_MAX_AGE, STATE_COOKIE, cookieOptions, createSessionValue } from '../utils/session.js';
 
@@ -25,10 +26,12 @@ export async function callback(req, res) {
   if (!code || !state || state !== savedState) return backToFrontend(res, '?auth_error=bad_state');
 
   try {
-    const user = await userFromCode(String(code));
+    const githubUser = await userFromCode(String(code)); // who you are, according to GitHub
+    const user = await saveLogin(githubUser);            // save/update the row in the users table
     res.cookie(SESSION_COOKIE, createSessionValue(user), cookieOptions(SESSION_MAX_AGE));
     backToFrontend(res);
-  } catch {
+  } catch (err) {
+    console.error('[git-watch] login failed:', err.message);
     backToFrontend(res, '?auth_error=failed');
   }
 }
