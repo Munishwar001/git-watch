@@ -1,28 +1,28 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { API, LOGIN_URL, authErrorMessage, useAuth } from '../lib/auth.js';
 
-// Address of the Express backend (see ../backend). Set NEXT_PUBLIC_API_URL when deploying.
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
-
+// "Get your README link" section. You log in with GitHub, so the link is always for your own account.
 export default function Generator() {
-  const [name, setName] = useState('');
+  const user = useAuth();
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState('');
 
-  const submit = async (e) => {
-    e.preventDefault();
-    const username = name.trim().replace(/[^A-Za-z0-9-]/g, '');
-    if (!username) return;
+  useEffect(() => { setError(authErrorMessage()); }, []);
+
+  const generate = async () => {
     setBusy(true); setError(''); setResult(null);
     try {
       const res = await fetch(`${API}/api/links`, {
         method: 'POST',
+        credentials: 'include', // send the login cookie
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username }),
+        body: JSON.stringify({ username: user.login }),
       });
+      if (res.status === 404) throw new Error('Link creation is not available yet: the backend has no POST /api/links route.');
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Something went wrong.');
       setResult(data);
@@ -44,21 +44,35 @@ export default function Generator() {
     <section className="gen" id="gen">
       <div className="gbox">
         <h2>Get your README link</h2>
-        <p id="how">Enter your GitHub username. Paste the snippet into your profile README. Each time it loads, git-watch records a view.</p>
-        <form id="gform" onSubmit={submit}>
-          <input id="gname" value={name} onChange={(e) => setName(e.target.value)} placeholder="your-github-username" autoComplete="off" spellCheck={false} />
-          <button className="btn-k" type="submit" disabled={busy}>{busy ? 'Creating…' : 'Generate'}</button>
-        </form>
+        <p id="how">Log in with GitHub, generate your snippet and paste it into your profile README. Each time it loads, git-watch records a view.</p>
+
+        {user === undefined && <p>Checking your login…</p>}
+
+        {user === null && (
+          <a className="btn-k" href={LOGIN_URL}>Log in with GitHub</a>
+        )}
+
+        {user && (
+          <div id="gform">
+            <button className="btn-k" onClick={generate} disabled={busy}>
+              {busy ? 'Creating…' : `Generate link for @${user.login}`}
+            </button>
+          </div>
+        )}
+
         {error && <p className="gerr">{error}</p>}
+
         {result && (<>
           <pre id="gout">{result.markdown}</pre>
           <button className="btn-w2" onClick={() => copy('snippet', result.markdown)}>{copied === 'snippet' ? 'Copied ✓' : 'Copy snippet'}</button>
-          <p className="gtoken">Your private stats token (shown once, keep it safe):</p>
-          <pre id="gout">{result.token}</pre>
-          <button className="btn-w2" onClick={() => copy('token', result.token)}>{copied === 'token' ? 'Copied ✓' : 'Copy token'}</button>
-          <p className="gtoken">Read your stats with: <code>GET {API}/api/links/{result.username}/stats</code> and header <code>Authorization: Bearer &lt;token&gt;</code></p>
+          {result.token && (<>
+            <p className="gtoken">Your private stats token (shown once, keep it safe):</p>
+            <pre id="gout">{result.token}</pre>
+            <button className="btn-w2" onClick={() => copy('token', result.token)}>{copied === 'token' ? 'Copied ✓' : 'Copy token'}</button>
+          </>)}
         </>)}
-        <small>GitHub proxies README images, so the log shows approximate details like time, country, referrer and device, not who the visitor is, unless they open your tracked link. Usernames aren't verified: the first person to register a name gets it.</small>
+
+        <small>Login only reads your public GitHub profile. GitHub proxies README images, so the log shows approximate details like time, country, referrer and device, not who the visitor is.</small>
       </div>
     </section>
   );

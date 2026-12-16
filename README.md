@@ -4,7 +4,7 @@ Generate a link for your GitHub profile README and see who views it.
 
 ```
 frontend/   Next.js: landing page + the "Get your README link" form
-backend/    Express: small base (CORS, health check, validation + errors, privacy helpers)
+backend/    Express: CORS, health check, validation + errors, privacy helpers, GitHub login, Postgres pool
 ```
 
 The backend is a deliberately small base. The tracking features (create link, badge, click, stats)
@@ -35,6 +35,24 @@ What is in place:
 | **Health check** | `GET /api/health` returns `{ "ok": true }`. |
 | **Validation + errors** | `validators.js` checks usernames. Throw `HttpError` anywhere and `errors.js` returns `{ "error": "..." }` with the right status. Unknown URLs give 404, bad JSON gives 400. |
 | **Privacy** | `privacy.js` never keeps a real IP: only a salted hash that changes every day, and only the website name of a referrer. |
+
+## GitHub login
+
+1. github.com/settings/developers -> **New OAuth App**
+   - Homepage URL: `http://localhost:3000`
+   - Authorization callback URL: `http://localhost:4000/api/auth/github/callback`
+2. Put the Client ID and a new Client Secret in `backend/.env` (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`).
+3. Restart the backend and click **Login with GitHub** on the page.
+
+| Route | What |
+|---|---|
+| `GET /api/auth/github` | Sends you to GitHub's login page |
+| `GET /api/auth/github/callback` | GitHub sends you back here; sets the login cookie |
+| `GET /api/auth/me` | `{ user }` if logged in, `{ user: null }` if not |
+| `POST /api/auth/logout` | Clears the login cookie |
+
+The login cookie is signed with `SESSION_SECRET` and holds only your GitHub id, username and avatar.
+The GitHub access token is used once and never stored. Use `requireLogin` (middleware/session.js) on routes that need a user.
 
 ## Run (two terminals)
 

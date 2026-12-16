@@ -1,3 +1,4 @@
+import AuthNav from "../components/AuthNav.jsx";
 import PlaceholderLinks from '../components/PlaceholderLinks.jsx';
 import { Sprite, Icon } from '../components/Icons.jsx';
 import Dashboard from '../components/Dashboard.jsx';
@@ -17,7 +18,7 @@ const Hero = () => (
         <span className="logo"><svg viewBox="0 0 24 24"><path d="M12 2c4.5 3.2 6.5 7 6.5 11.5L12 11l-6.5 2.5C5.5 9 7.5 5.2 12 2zM11 13.5h2V22h-2z" /></svg></span>git-watch
       </a>
       <div className="links"><a href="#how">How it works</a><a href="#gen">Get your link</a><a href="#uses">Features</a><a href="#">Docs</a><a href="#">GitHub</a></div>
-      <div className="right"><a className="btn-o" href="#">Login</a><a className="btn-w" href="#gen">Get your link</a></div>
+      <div className="right"><AuthNav /><a className="btn-w" href="#gen">Get your link</a></div>
     </nav>
     <div className="copy">
       <div><span className="badge"><span className="d"><Icon n="layers" /></span>Free for every developer</span></div>

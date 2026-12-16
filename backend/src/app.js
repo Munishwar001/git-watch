@@ -3,6 +3,8 @@ import express from 'express';
 import { config } from './config/env.js';
 import { cors } from './middleware/cors.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { loadSession } from './middleware/session.js';
+import authRoutes from './routes/auth.routes.js';
 import healthRoutes from './routes/health.routes.js';
 
 export function createApp() {
@@ -12,7 +14,10 @@ export function createApp() {
 
   app.use(express.json({ limit: '2kb' })); // lets routes read JSON request bodies
 
-  app.use('/api', cors, healthRoutes);     // JSON API for the frontend (CORS enabled)
+  app.use(loadSession); // fills req.user from the login cookie, on every request
+
+  app.use('/api', cors, healthRoutes);        // JSON API for the frontend (CORS enabled)
+  app.use('/api/auth', cors, authRoutes);     // GitHub login
 
   app.use(notFound);     // unknown URL  -> 404 JSON
   app.use(errorHandler); // any error    -> JSON response

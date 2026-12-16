@@ -5,6 +5,7 @@ import { config } from '../config/env.js';
 export function cors(req, res, next) {
   res.set({
     'Access-Control-Allow-Origin': config.frontendOrigin,
+    'Access-Control-Allow-Credentials': 'true', // lets the browser send the login cookie
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   });

@@ -19,6 +19,11 @@ h1,h2{font-family:Newsreader,Georgia,serif;font-weight:300;letter-spacing:-.05em
 .btn-o,.btn-w{height:4.2rem;padding:0 2.2rem;display:inline-flex;align-items:center;font-size:1.4rem;font-weight:500}
 .btn-o{border:1px solid rgba(255,255,255,.28)}
 .btn-w{background:#fff;color:var(--ink)}
+.acct{position:relative}
+.acct .caret{margin-left:.2rem;opacity:.8}
+.acct-menu{position:absolute;right:0;top:calc(100% + .6rem);min-width:100%;background:#fff;color:var(--ink);box-shadow:0 1.2rem 3rem rgba(11,11,15,.18);padding:.6rem 0;z-index:10;font-size:1.4rem}
+.acct-menu button{display:block;width:100%;text-align:left;padding:1rem 1.6rem}
+.acct-menu button:hover{background:#f3f4f8}
 .copy{position:relative;z-index:4;text-align:center;padding-top:5rem}
 .copy>*{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
 .copy>:nth-child(2){animation-delay:.07s}.copy>:nth-child(3){animation-delay:.14s}.copy>:nth-child(4){animation-delay:.21s}
